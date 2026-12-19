@@ -53,22 +53,22 @@ jobs:
           sparse-checkout: |
             package.json
             release-notes
-          path: src
+          path: src/lemmeocode
 
       - name: The tag must carry the same version as package.json
         run: |
-          V="$(node -p "require('./src/package.json').version")"
+          V="$(node -p "require('./src/lemmeocode/package.json').version")"
           test "v$V" = "$TAG" || { echo "package.json says $V but the tag is $TAG"; exit 1; }
-          test -f "src/release-notes/$TAG.md" || { echo "src/release-notes/$TAG.md is missing"; exit 1; }
+          test -f "src/lemmeocode/release-notes/$TAG.md" || { echo "src/lemmeocode/release-notes/$TAG.md is missing"; exit 1; }
 
       - name: Create the draft release (or update its notes)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "src/release-notes/$TAG.md"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "src/lemmeocode/release-notes/$TAG.md"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Lemmeo $TAG" --notes-file "src/release-notes/$TAG.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Lemmeo $TAG" --notes-file "src/lemmeocode/release-notes/$TAG.md"
           fi
 
   build:
@@ -110,8 +110,7 @@ jobs:
           ref: ${{ inputs.tag }}
           ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
           persist-credentials: false
-          path: src
-          submodules: recursive
+          path: src/lemmeocode
 
       - uses: actions/setup-node@v4
         with:
@@ -119,8 +118,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            src/package-lock.json
-            src/ui/package-lock.json
+            src/lemmeocode/package-lock.json
+            src/lemmeocode/ui/package-lock.json
 
       - name: Install dependencies (root)
         # Native modules (node-pty, @ast-grep/napi) are N-API: prebuilt or built once against Node, ABI-stable in Electron.
