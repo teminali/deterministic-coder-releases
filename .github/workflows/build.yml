@@ -171,32 +171,32 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 libatk-bridge2.0-0
-          chmod +x release/Lens-Code-linux-x64.AppImage
+          chmod +x release/Lemmeo-linux-x64.AppImage
           # No FUSE on runners: extract-and-run. Chromium's sandbox cannot start here, hence --no-sandbox.
-          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node scripts/ci-smoke.js release/Lens-Code-linux-x64.AppImage --no-sandbox
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node scripts/ci-smoke.js release/Lemmeo-linux-x64.AppImage --no-sandbox
 
       - name: Collect installers and checksums
         shell: bash
         run: |
           mkdir -p out
           # Installers only (no blockmaps or update metadata).
-          for f in release/Lens-Code-*.dmg release/Lens-Code-*.zip release/Lens-Code-*.exe release/Lens-Code-*.AppImage release/Lens-Code-*.deb; do
+          for f in release/Lemmeo-*.dmg release/Lemmeo-*.zip release/Lemmeo-*.exe release/Lemmeo-*.AppImage release/Lemmeo-*.deb; do
             if [ -f "$f" ]; then cp "$f" out/; fi
           done
           cd out
           ls -la
           # shasum on macOS, sha256sum on Linux and Git Bash for Windows
           if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum Lens-Code-* | tee "SHA256-${{ matrix.name }}.txt"
+            sha256sum Lemmeo-* | tee "SHA256-${{ matrix.name }}.txt"
           else
-            shasum -a 256 Lens-Code-* | tee "SHA256-${{ matrix.name }}.txt"
+            shasum -a 256 Lemmeo-* | tee "SHA256-${{ matrix.name }}.txt"
           fi
 
       - name: Upload the installers to the draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" out/Lens-Code-* --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" out/Lemmeo-* --clobber --repo "$GITHUB_REPOSITORY"
 
 
   checksums:
@@ -210,12 +210,12 @@ jobs:
       - name: Download the installers from the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir merged --pattern 'Lens-Code-*'
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir merged --pattern 'Lemmeo-*'
 
       - name: Write SHA256SUMS.txt
         run: |
           cd merged
-          sha256sum Lens-Code-* | sort -k2 > SHA256SUMS.txt
+          sha256sum Lemmeo-* | sort -k2 > SHA256SUMS.txt
           ls -la
           cat SHA256SUMS.txt
 
