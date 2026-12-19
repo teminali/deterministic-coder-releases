@@ -1,4 +1,4 @@
-# Builds the unsigned beta installers for Lens Code on GitHub's runners and keeps them as a DRAFT release of THIS
+# Builds the unsigned beta installers for Lemmeo on GitHub's runners and keeps them as a DRAFT release of THIS
 # public repository. The source code lives in a separate PRIVATE repository (teminali/deterministic-coder); this workflow
 # reads it with a read-only deploy key (secret SOURCE_DEPLOY_KEY), builds the tag you name, and never publishes: the owner
 # publishes the draft by hand after the release gate has passed (docs/RELEASING.md in the source repository).
@@ -68,7 +68,7 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "src/release-notes/$TAG.md"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Lens Code $TAG" --notes-file "src/release-notes/$TAG.md"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Lemmeo $TAG" --notes-file "src/release-notes/$TAG.md"
           fi
 
   build:
@@ -156,14 +156,14 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          APP="$(ls -d release/mac*/'Lens Code.app' | head -n 1)"
+          APP="$(ls -d release/mac*/'Lemmeo.app' | head -n 1)"
           echo "Smoke: $APP"
-          node scripts/ci-smoke.js "$APP/Contents/MacOS/Lens Code"
+          node scripts/ci-smoke.js "$APP/Contents/MacOS/Lemmeo"
 
       - name: Smoke test the packaged app (Windows)
         if: runner.os == 'Windows'
         shell: bash
-        run: node scripts/ci-smoke.js "release/win-unpacked/Lens Code.exe"
+        run: node scripts/ci-smoke.js "release/win-unpacked/Lemmeo.exe"
 
       - name: Smoke test the packaged app (Linux, AppImage under xvfb)
         if: runner.os == 'Linux'
