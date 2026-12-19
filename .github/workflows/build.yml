@@ -111,6 +111,7 @@ jobs:
           ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
           persist-credentials: false
           path: src
+          submodules: recursive
 
       - uses: actions/setup-node@v4
         with:
