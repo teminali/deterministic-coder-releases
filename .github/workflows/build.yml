@@ -123,7 +123,7 @@ jobs:
 
       - name: Install dependencies (root)
         # Native modules (node-pty, @ast-grep/napi) are N-API: prebuilt or built once against Node, ABI-stable in Electron.
-        run: npm ci
+        run: cd lemmeocode && npm ci
 
       - name: Install dependencies (ui)
         run: npm --prefix ui ci
