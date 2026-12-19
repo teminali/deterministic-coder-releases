@@ -126,25 +126,26 @@ jobs:
         run: cd lemmeocode && npm ci
 
       - name: Install dependencies (ui)
-        run: npm --prefix ui ci
+        run: npm --prefix lemmeocode/ui ci
 
       - name: Build the UI
-        run: npm --prefix ui run build
+        run: npm --prefix lemmeocode/ui run build
 
       - name: Check runtime dependencies and ship closure
         # Every package/module the shipped code requires must be in the packaged app.
-        run: node scripts/check_runtime_deps.js
+        run: cd lemmeocode && node scripts/check_runtime_deps.js
 
       - name: Build installers
-        run: npx electron-builder ${{ matrix.builder_args }} --publish never
+        run: cd lemmeocode && npx electron-builder ${{ matrix.builder_args }} --publish never
 
       - name: List build output
         shell: bash
-        run: ls -la release
+        run: ls -la lemmeocode/release
 
       - name: Check the packaged archive holds every shipped file and required package
         shell: bash
         run: |
+          cd lemmeocode
           ASAR="$(find release -type f -name app.asar -ipath '*resources*' | head -n 1)"
           test -n "$ASAR" || { echo "no app.asar found under release/"; exit 1; }
           echo "Archive: $ASAR"
@@ -156,6 +157,7 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
+          cd lemmeocode
           APP="$(ls -d release/mac*/'Lemmeo.app' | head -n 1)"
           echo "Smoke: $APP"
           node scripts/ci-smoke.js "$APP/Contents/MacOS/Lemmeo"
@@ -163,7 +165,7 @@ jobs:
       - name: Smoke test the packaged app (Windows)
         if: runner.os == 'Windows'
         shell: bash
-        run: node scripts/ci-smoke.js "release/win-unpacked/Lemmeo.exe"
+        run: cd lemmeocode && node scripts/ci-smoke.js "release/win-unpacked/Lemmeo.exe"
 
       - name: Smoke test the packaged app (Linux, AppImage under xvfb)
         if: runner.os == 'Linux'
@@ -171,6 +173,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 libatk-bridge2.0-0
+          cd lemmeocode
           chmod +x release/Lemmeo-linux-x64.AppImage
           # No FUSE on runners: extract-and-run. Chromium's sandbox cannot start here, hence --no-sandbox.
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node scripts/ci-smoke.js release/Lemmeo-linux-x64.AppImage --no-sandbox
@@ -178,6 +181,7 @@ jobs:
       - name: Collect installers and checksums
         shell: bash
         run: |
+          cd lemmeocode
           mkdir -p out
           # Installers only (no blockmaps or update metadata).
           for f in release/Lemmeo-*.dmg release/Lemmeo-*.zip release/Lemmeo-*.exe release/Lemmeo-*.AppImage release/Lemmeo-*.deb; do
@@ -196,7 +200,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" out/Lemmeo-* --clobber --repo "$GITHUB_REPOSITORY"
+        run: cd lemmeocode && gh release upload "$TAG" out/Lemmeo-* --clobber --repo "$GITHUB_REPOSITORY"
 
 
   checksums:
