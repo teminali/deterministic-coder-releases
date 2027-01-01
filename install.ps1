@@ -1,4 +1,4 @@
-# lenslet installer for Windows (PowerShell 5.1 or newer).
+# Lemmeo installer for Windows (PowerShell 5.1 or newer).
 #
 #   irm https://raw.githubusercontent.com/teminali/deterministic-coder-releases/main/install.ps1 | iex
 #
@@ -18,14 +18,13 @@
 # Everything is inside a function that is called on the last line, so a download that is
 # cut short runs nothing.
 
-function Install-lenslet {
+function Install-Lemmeo {
     $ErrorActionPreference = 'Stop'
     Set-StrictMode -Version 2.0
 
-    $appName   = 'lenslet'
-    # The program keeps its old name (the build's productName), so the folder, the .exe and the process are still 'Lens Code'.
-    $exeName   = 'Lens Code'
-    $assetName = 'Lens-Code-win-x64.exe'
+    $appName   = 'Lemmeo'
+    $exeName   = 'Lemmeo'
+    $assetName = 'Lemmeo-win-x64.exe'
     $sumsName  = 'SHA256SUMS.txt'
     $base = $env:DC_BASE_URL
     if ([string]::IsNullOrEmpty($base)) {
@@ -125,12 +124,12 @@ function Install-lenslet {
 }
 
 try {
-    Install-lenslet
+    Install-Lemmeo
 }
 catch {
     Write-Host ''
     Write-Host "Install stopped: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host 'Next step: run the same command again. If it stops the same way, use the installer file instead: open https://lenslet.web.app/#download and download the installer for Windows.' -ForegroundColor Red
+    Write-Host 'Next step: run the same command again. If it stops the same way, use the installer file instead: open https://lemmeo.web.app/#download and download the installer for Windows.' -ForegroundColor Red
     # Do not close the user's PowerShell window when run through "irm | iex".
     if ($MyInvocation.ScriptName) { exit 1 }
 }
