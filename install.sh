@@ -1,5 +1,5 @@
 #!/bin/sh
-# lenslet installer for macOS and Linux.
+# Lemmeo installer for macOS and Linux.
 #
 #   curl -fsSL https://raw.githubusercontent.com/teminali/deterministic-coder-releases/main/install.sh | sh
 #
@@ -28,20 +28,19 @@
 
 set -eu
 
-DC_APP_NAME="lenslet"
-DC_APP_BUNDLE="lenslet.app"
-# The bundle inside the download keeps its old name (the build's productName), because the updater inside
-# copies that already installed swap it in place and start ".../Contents/MacOS/Lens Code" again. A fresh
-# install puts it in place as lenslet.app; the executable inside keeps its name.
-DC_ZIP_BUNDLE="Lens Code.app"
-# Older installs this one replaces, one bundle per line: Lens Code (until 0.4.16) and Deterministic Coder (before that).
-DC_OLD_APP_BUNDLES="Lens Code.app
+DC_APP_NAME="Lemmeo"
+DC_APP_BUNDLE="Lemmeo.app"
+# The bundle inside the download is called Lemmeo.app (the build's productName).
+DC_ZIP_BUNDLE="Lemmeo.app"
+# Older installs this one replaces, one bundle per line: lenslet (until 0.4.33), Lens Code (until 0.4.16) and Deterministic Coder (before that).
+DC_OLD_APP_BUNDLES="lenslet.app
+Lens Code.app
 Deterministic Coder.app"
 # The window class the app's windows carry on Linux (its executable's product name), for the menu entry.
-DC_WM_CLASS="Lens Code"
+DC_WM_CLASS="Lemmeo"
 DC_DEFAULT_BASE="https://github.com/teminali/deterministic-coder-releases/releases/latest/download"
 DC_RELEASES_PAGE="https://github.com/teminali/deterministic-coder-releases/releases/latest"
-DC_DOWNLOAD_PAGE="https://lenslet.web.app/#download"
+DC_DOWNLOAD_PAGE="https://lemmeo.web.app/#download"
 DC_SUMS_NAME="SHA256SUMS.txt"
 DC_TMP=""
 DC_POLL=""
@@ -317,7 +316,7 @@ cleanup() {
 
 usage() {
   cat <<'USAGE'
-lenslet installer (macOS and Linux)
+Lemmeo installer (macOS and Linux)
 
 Usage: install.sh [--uninstall] [--help]
 
@@ -571,7 +570,7 @@ mac_app_dirs() {
   printf '%s\n' "${DC_SYSTEM_APPS_DIR:-/Applications}" "${DC_USER_APPS_DIR:-$HOME/Applications}"
 }
 
-# Remove the bundles of older names (Lens Code, Deterministic Coder) after the new copy is verified.
+# Remove the bundles of older names (lenslet, Lens Code, Deterministic Coder) after the new copy is verified.
 mac_remove_old_apps() {
   DC_APP_DIRS="$(mac_app_dirs)"
   OLD_IFS="$IFS"
@@ -607,7 +606,7 @@ mac_system_path() {
 mac_prepare() {
   mac_system_path
   command -v ditto >/dev/null 2>&1 || fail "ditto is missing; this does not look like macOS."
-  DC_ASSET="Lens-Code-mac-$DC_CPU.zip"
+  DC_ASSET="Lemmeo-mac-$DC_CPU.zip"
   mac_dest_dir
   DC_DEST="$DC_DEST_DIR/$DC_APP_BUNDLE"
   DC_TT5="Installing into $DC_DEST_DIR"
@@ -620,7 +619,7 @@ mac_prepare() {
 mac_install_app() {
   mkdir "$DC_TMP/x"
   ditto -x -k "$DC_TMP/$DC_ASSET" "$DC_TMP/x" </dev/null >/dev/null 2>&1 || fail "the downloaded zip could not be unpacked."
-  # The download holds "Lens Code.app" (the bundle's own name); a build that is already called lenslet.app is taken as it is.
+  # The download holds "Lemmeo.app" (the bundle's own name).
   DC_SRC="$DC_TMP/x/$DC_ZIP_BUNDLE"
   [ -d "$DC_TMP/x/$DC_APP_BUNDLE" ] && DC_SRC="$DC_TMP/x/$DC_APP_BUNDLE"
   [ -d "$DC_SRC" ] || fail "the download does not contain $DC_ZIP_BUNDLE. Nothing was installed."
@@ -731,7 +730,7 @@ linux_paths() {
 # Step 1 on Linux.
 linux_prepare() {
   [ "$DC_CPU" = x64 ] || fail "the Linux build is 64-bit Intel/AMD (x64) only; this machine is $DC_CPU." "Use a 64-bit Intel/AMD Linux machine, or a Mac."
-  DC_ASSET="Lens-Code-linux-x64.AppImage"
+  DC_ASSET="Lemmeo-linux-x64.AppImage"
   linux_paths
   DC_TT5="Installing into $DC_BIN_DIR"
   DC_SYSDESC="Linux $DC_CPU"
